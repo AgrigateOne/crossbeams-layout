@@ -60,19 +60,17 @@ module Crossbeams
 
         def make_disabled_optgroup_list(selected, options, disabled_options) # rubocop:disable Metrics/AbcSize, Metrics/PerceivedComplexity, Metrics/CyclomaticComplexity
           grp = {}
+          val_opts = options.values.flat_map { |a| a }.map(&:last)
+          val_disabled = disabled_options.values.flat_map { |a| a }.map(&:last)
           selected.each do |sel|
-            found = false
-            disabled_options.each do |group, values|
-              opt = values.rassoc(sel)
-              next unless opt
-
-              found = true
-              grp[group] ||= []
-              grp[group] << opt
+            # Inject a disabled option if the selected value is not one of the options:
+            if !val_opts.include?(sel) && !val_disabled.include?(sel)
+              grp['Unknown'] ||= []
+              grp['Unknown'] << [sel, sel]
+              next
             end
-            next if found
 
-            options.each do |group, values|
+            disabled_options.each do |group, values|
               opt = values.rassoc(sel)
               next unless opt
 
@@ -122,35 +120,50 @@ module Crossbeams
 
         def build_1d_options(list, selected = [], disabled = [])
           opts = list.map do |value|
+            next if disabled.include?(value)
+
             sel = selected.include?(value) ? ' selected' : ''
-            dis = disabled.include?(sel) ? ' disabled' : ''
-            "<option value=\"#{CGI.escapeHTML(value)}\"#{sel}#{dis}>#{CGI.escapeHTML(value)}</option>"
+            "<option value=\"#{CGI.escapeHTML(value)}\"#{sel}>#{CGI.escapeHTML(value)}</option>"
           end
 
           disabled.each do |value|
-            sel = selected.include?(value) ? ' selected' : ''
-            opts.unshift("<option value=\"#{CGI.escapeHTML(value)}\"#{sel} disabled>#{CGI.escapeHTML(value)}</option>")
+            next unless selected.include?(value)
+
+            opts.unshift("<option value=\"#{CGI.escapeHTML(value)}\" selected disabled>#{CGI.escapeHTML(value)}</option>")
           end
           opts.join("\n")
         end
 
-        def build_optgroup_options(list, selected = [], disabled = {})
+        def build_optgroup_options(list, selected = [], disabled = {}) # rubocop:disable Metrics/AbcSize
           opts = []
+          miss = disabled.keys.reject { |k| list.keys.include?(k) }
           list.each do |group, sublist|
             opts << %(<optgroup label="#{group}">)
             opts << build_2d_options(sublist, selected, disabled[group] || [])
+            opts << '</optgroup>'
+          end
+
+          # This handles the case where the selected value is not in the options list:
+          miss.each do |missing_group|
+            opts << %(<optgroup label="#{missing_group}">)
+            opts << build_2d_options(disabled[missing_group], selected, disabled[missing_group] || [])
             opts << '</optgroup>'
           end
           opts.join("\n")
         end
 
         def build_2d_options(list, selected = [], disabled = [])
+          disabled_vals = disabled.map(&:last)
           opts = list.map do |text, value|
-            sel = selected.include?(value) ? ' selected ' : ''
-            "<option value=\"#{CGI.escapeHTML(value)}\"#{sel}#{disabled}>#{CGI.escapeHTML(text)}</option>"
+            next if disabled_vals.include?(value)
+
+            sel = selected.include?(value) ? ' selected' : ''
+            "<option value=\"#{CGI.escapeHTML(value)}\"#{sel}>#{CGI.escapeHTML(text)}</option>"
           end
 
           disabled.each do |text, value|
+            next unless selected.include?(value)
+
             opts.unshift("<option value=\"#{CGI.escapeHTML(value)}\" selected disabled>#{CGI.escapeHTML(text)}</option>")
           end
           opts.join("\n")
