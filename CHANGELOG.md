@@ -8,7 +8,10 @@ and this project adheres roughly to [Semantic Versioning](http://semver.org/).
 ## [Unreleased]
 ### Added
 ### Changed
+- Multi control works with `:disabled_options` now
 ### Fixed
+- Disabled options for selects using optgroups was repeating the selected value as a disabled option
+- The shared code for options and disabled options for Select, SelectMultiple and Multi is more consistent for simple options, 2d options and for optgroup options
 
 ## [2.5.0] - 2026-10-29
 ### Changed
