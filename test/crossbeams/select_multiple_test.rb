@@ -38,6 +38,9 @@ class Crossbeams::SelectMultipleTest < Minitest::Test
     s = simple_select_multiple_render('c', ['a', 'b'], disabled_options: ['c', 'd'])
     assert_equal ['a', 'b', 'c'], html_select_values(s).sort
     assert_equal 'c', html_select_disabled_value(s)
+    s = simple_select_multiple_render('c', ['a', 'b', 'c'], disabled_options: ['c', 'd'])
+    assert_equal ['a', 'b', 'c'], html_select_values(s).sort
+    assert_equal 'c', html_select_disabled_value(s)
 
     # Selected item is not a valid choice (not included in list of items) - disabled
     s = simple_select_multiple_render('j', ['a', 'b'], disabled_options: ['c', 'd'])
@@ -50,6 +53,9 @@ class Crossbeams::SelectMultipleTest < Minitest::Test
     assert_nil html_select_disabled_value(s)
     # Selected item is disabled
     s = simple_select_multiple_render('3', [['a', '1'], ['b', '2']], disabled_options: [['c', '3'], ['d', '4']])
+    assert_equal ['1', '2', '3'], html_select_values(s).sort
+    assert_equal '3', html_select_disabled_value(s)
+    s = simple_select_multiple_render('3', [['a', '1'], ['b', '2'], ['c', '3']], disabled_options: [['c', '3'], ['d', '4']])
     assert_equal ['1', '2', '3'], html_select_values(s).sort
     assert_equal '3', html_select_disabled_value(s)
 
