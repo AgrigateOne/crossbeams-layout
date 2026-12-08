@@ -69,6 +69,12 @@ class RenderResult
     xp[0].attribute('value').value
   end
 
+  def disabled_optgroup_option
+    xp = @doc.xpath('//select/optgroup/option[@disabled]')
+    return nil if xp.length.zero?
+    xp[0].attribute('value').value
+  end
+
   def lookup_show
     xp = @doc.xpath('//input[@readonly]')
     return nil if xp.length.zero?
@@ -175,6 +181,10 @@ end
 
 def html_select_disabled_value(html_string)
   RenderResult.new(html_string).disabled_option
+end
+
+def html_select_disabled_optgroup_value(html_string)
+  RenderResult.new(html_string).disabled_optgroup_option
 end
 
 def html_select_values(html_string, with_optgroup = false)
