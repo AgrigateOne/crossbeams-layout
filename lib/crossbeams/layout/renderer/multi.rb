@@ -17,7 +17,7 @@ module Crossbeams
           @restrict_width = @field_config.fetch(:restrict_width, true)
           prepare_selected
           prepare_options
-          @disabled_options = @optgroup ? {} : []
+          prepare_disabled
         end
 
         def render

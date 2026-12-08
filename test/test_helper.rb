@@ -44,6 +44,12 @@ class RenderResult
     xp[0].attributes['value'].value
   end
 
+  def multi_selected_value
+    xp = @doc.xpath("//option[@selected]")
+    return nil if xp.length.zero?
+    xp.map { |x| x.attributes['value'].value }
+  end
+
   def option_values(with_optgroup = false)
     xp = if with_optgroup
            @doc.xpath("//select/optgroup/option/@value")
@@ -69,10 +75,14 @@ class RenderResult
     xp[0].attribute('value').value
   end
 
-  def disabled_optgroup_option
+  def disabled_optgroup_option(all)
     xp = @doc.xpath('//select/optgroup/option[@disabled]')
     return nil if xp.length.zero?
-    xp[0].attribute('value').value
+    if all
+      xp.map { |x| x.attribute('value').value }
+    else
+      xp[0].attribute('value').value
+    end
   end
 
   def lookup_show
@@ -179,12 +189,16 @@ def html_selected_value(html_string)
   RenderResult.new(html_string).selected_value
 end
 
+def html_multi_selected_value(html_string)
+  RenderResult.new(html_string).multi_selected_value
+end
+
 def html_select_disabled_value(html_string)
   RenderResult.new(html_string).disabled_option
 end
 
-def html_select_disabled_optgroup_value(html_string)
-  RenderResult.new(html_string).disabled_optgroup_option
+def html_select_disabled_optgroup_value(html_string, all: false)
+  RenderResult.new(html_string).disabled_optgroup_option(all)
 end
 
 def html_select_values(html_string, with_optgroup = false)
@@ -257,6 +271,18 @@ def simple_select_multiple_render(value, list, extra_configs = {})
   field_name = :the_test_field
   field_config = { renderer: :select_multiple, options: list }.merge(extra_configs)
   input = Crossbeams::Layout::Renderer::SelectMultiple.new
+  input.configure(field_name, field_config, page_config)
+  input.render
+end
+
+def simple_multi_render(value, list, extra_configs = {})
+  config_opts = { name: 'test_form', form_object: OpenStruct.new(the_test_field: value) }
+  form_value = extra_configs.delete(:form_value)
+  config_opts[:form_values] = { the_test_field: form_value } unless form_value.nil?
+  page_config = Crossbeams::Layout::PageConfig.new(config_opts)
+  field_name = :the_test_field
+  field_config = { renderer: :multi, options: list }.merge(extra_configs)
+  input = Crossbeams::Layout::Renderer::Multi.new
   input.configure(field_name, field_config, page_config)
   input.render
 end

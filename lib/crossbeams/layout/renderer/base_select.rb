@@ -120,14 +120,16 @@ module Crossbeams
 
         def build_1d_options(list, selected = [], disabled = [])
           opts = list.map do |value|
+            next if disabled.include?(value)
+
             sel = selected.include?(value) ? ' selected' : ''
-            dis = disabled.include?(sel) ? ' disabled' : ''
-            "<option value=\"#{CGI.escapeHTML(value)}\"#{sel}#{dis}>#{CGI.escapeHTML(value)}</option>"
+            "<option value=\"#{CGI.escapeHTML(value)}\"#{sel}>#{CGI.escapeHTML(value)}</option>"
           end
 
           disabled.each do |value|
-            sel = selected.include?(value) ? ' selected' : ''
-            opts.unshift("<option value=\"#{CGI.escapeHTML(value)}\"#{sel} disabled>#{CGI.escapeHTML(value)}</option>")
+            next unless selected.include?(value)
+
+            opts.unshift("<option value=\"#{CGI.escapeHTML(value)}\" selected disabled>#{CGI.escapeHTML(value)}</option>")
           end
           opts.join("\n")
         end
